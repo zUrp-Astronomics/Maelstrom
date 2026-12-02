@@ -1,20 +1,28 @@
-name: Site zUrp
+# .github/workflows/zurp-site.yml — copied as is from readme-kit/zurp-site.yml of zUrp-Astronomics/.github:
+# do not edit it, the build of the site compares it with that file and reports a difference.
+#
+# Signals the site of zUrp-Astronomics that this repository changed: the site reads it again (its sheet, its
+# releases, its files) and deploys itself — https://zurp-astronomics.github.io/
+name: Signal the site
 
 on:
   release:
     types: [published, unpublished, deleted]
   push:
     branches: [main]
-    paths: ["9_Assets/**", "LICENSE", "LICENSE-HARDWARE"]
+    paths:
+      - '9_Assets/**'
+      - 'LICENSE-HARDWARE'
+      - '.github/workflows/zurp-site.yml'
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
-  notify:
+  signal:
     runs-on: ubuntu-latest
     steps:
-      - name: Reconstruire le site
+      - name: Signal the site (zurp-catalog)
         env:
           GH_TOKEN: ${{ secrets.ZURP_SITE_DISPATCH }}
         run: gh api repos/zUrp-Astronomics/zurp-astronomics.github.io/dispatches -f event_type=zurp-catalog

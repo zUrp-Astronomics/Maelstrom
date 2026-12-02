@@ -1,0 +1,11 @@
+# Built by `make` in 4_Firmware/ (CI publishes them as run artifacts)
+4_Firmware/build/
+*.bin
+!4_Firmware/cam87 v1.0.bin
+*.elf
+*.map
+*.o
+
+# Python bytecode and outputs of the verification scripts
+__pycache__/
+4_Firmware/verify/*.log

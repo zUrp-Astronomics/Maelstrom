@@ -5,17 +5,20 @@ name: CI
 #
 # CE QU'IL FAIT : il prouve que la chaîne existe (un push atteint la forge, la forge dispatche, un
 # runner exécute, un verdict revient) ET il tourne dans une image qui SAIT faire tourner un vrai
-# harnais — node (donc `actions/checkout@v4`), python3, bash, git, les outils courants. Un projet
-# neuf n'a pas encore de suite : le step ci-dessous est un placeholder VERT. Le jour où le projet
-# sait ce qu'il est, il REMPLACE ce step par sa commande de test — DANS LE MÊME job, sur la même
-# image, sans rien reconfigurer.
+# harnais — node (donc `actions/checkout@v4`), python3, bash, git, les outils courants. Le scaffold
+# posait ici un placeholder VERT ; maelstrom l'a REMPLACÉ par sa suite, le job `firmware` : il
+# compile le firmware de `4_Firmware/`, joue la commande de `## Test` du CLAUDE.md (le rebuild doit
+# être équivalent en émulation au binaire cam87 v1.0 d'origine) et publie le binaire en artefact.
 #
-# ⚠ POURQUOI `container:` ET PAS `runs-on: <label-gras>`. Le label `shell` est le contrat MINIMAL
-# que tout runner LCARS sert ; ce qu'il y a derrière n'est pas garanti (le déploiement de référence
-# le mappe sur `alpine:3.20` — pas de node, pas de git, pas de bash). `container:` court-circuite
-# ça : le daemon du runner tire l'image nommée, quelle que soit la config du label. Une seule image
-# à tirer, une seule fois — le runner la CACHE (volume nommé `runner-dind`), donc seul le premier job
-# d'un runner neuf paie le téléchargement ; tous les suivants la réutilisent.
+# ⚠ POURQUOI `runs-on: ubuntu-latest` ICI, ET PAS `runs-on: shell` + `container:`. Le label `shell`
+# est le contrat MINIMAL que tout runner LCARS sert ; ce qu'il y a derrière n'est pas garanti (le
+# déploiement de référence le mappe sur `alpine:3.20` — pas de node, pas de git, pas de bash) : c'est
+# pourquoi le scaffold passait par `container:`, qui fait tirer l'image nommée quelle que soit la
+# config du label. Le runner de ce projet sert aussi le label `ubuntu-latest`, adossé à la MÊME image
+# `catthehacker/ubuntu:act-latest` (Ubuntu 24.04, root, node, python3, pip3, apt-get, sudo) : le job
+# s'y pose directement, sans `container:`. Une seule image à tirer, une seule fois — le runner la
+# CACHE (volume nommé `runner-dind`), donc seul le premier job d'un runner neuf paie le
+# téléchargement ; tous les suivants la réutilisent.
 #
 # ⚠ CE QUI A COÛTÉ TROIS JOURS, ET QUE CE FICHIER FERME. `actions/checkout@v4` est une action JS
 # node20 : elle EXIGE node dans l'image. Sur `alpine` nu (l'ancien défaut de ce rail) elle mourait
@@ -54,30 +57,70 @@ on:
 
 jobs:
   # LE NOM DU JOB EST LU PAR LA FLEET. Gitea compose le contexte du statut ainsi :
-  # `<workflow> / <job> (<déclencheur>)` → ici `CI / no-harness-yet (pull_request)`, sous le glob
-  # `CI / *` exigé par la protection de `main`. Le rail est vert, la première PR passe.
+  # `<workflow> / <job> (<déclencheur>)` → ici `CI / firmware (pull_request)`, sous le glob
+  # `CI / *` exigé par la protection de `main`. Ce statut est exigé quelle que soit la carte du
+  # projet — c'est le mur qui empêche une main humaine de passer à côté du rail, et il ne se
+  # négocie pas.
   #
-  # ⚠ CE VERT EST EXIGE DE TOUT LE MONDE, ET CE QU'IL VEUT DIRE DEPEND DE LA CARTE. La protection de
-# `main` exige un statut `CI / *` quelle que soit la carte du projet — c'est le mur qui empeche une
-# main humaine de passer a cote du rail, et il ne se negocie pas. Une carte qui declare n'avoir rien
-# a prouver (`ci: ignore` — PoC jetable, smoke technique, audit sans code) doit donc quand meme
-# PRODUIRE ce statut : ce job le produit, et la ligne `Remplace ce step par ta commande de test (## Test du CLAUDE.md), dans CE job — l'image porte deja ta toolchain. Renommer le job EST le signal que ce projet a pose sa suite.` dit alors que ce vert est un
-# RECU et pas une preuve. Sur une carte qui a quelque chose a prouver, la meme ligne invite a poser
-# la vraie suite ici.
-#
-# `no-harness-yet` est le SIGNAL « ce projet n'a pas encore de vraie suite » : le brief remis au
-  # juge nomme les contextes qui ont tourné, donc « aucun harnais ici » devient une constatation
-  # qu'il rend au lieu d'un fait invisible. Le renommer (ex. `test`) est exactement ce qu'un projet
-  # FAIT quand il pose sa suite — la disparition de ce nom est le signal, et elle est gratuite.
-  no-harness-yet:
-    runs-on: shell
-    container: catthehacker/ubuntu:act-latest
+  # Le scaffold nommait ce job `no-harness-yet`, le SIGNAL « ce projet n'a pas encore de vraie
+  # suite » : le brief remis au juge nomme les contextes qui ont tourné. Le renommer est exactement
+  # ce qu'un projet fait quand il pose sa suite — la disparition de ce nom est le signal. Ce vert-ci
+  # prouve quelque chose : le firmware compile, et il est équivalent au binaire d'origine en
+  # séquence et en valeurs des écritures périphériques (pas en cycles : écarts connus, réglés plus
+  # tard par mesure).
+  firmware:
+    runs-on: ubuntu-latest
+    # 12 émulations d'environ 495 000 écritures chacune : durée inconnue sur ce runner, marge large.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Le rail répond
+
+      - name: Outils (arm-none-eabi-gcc, newlib, unicorn, capstone)
         run: |
-          echo "CI: le push a atteint la forge, la forge a dispatché, le runner exécute."
-          echo "repo=${GITHUB_REPOSITORY} ref=${GITHUB_REF} sha=${GITHUB_SHA}"
-          echo "image: node/python3/bash/git disponibles ; checkout OK."
-          echo "⚠ Ce vert ne prouve RIEN du code."
-          echo "   Remplace ce step par ta commande de test (## Test du CLAUDE.md), dans CE job — l'image porte deja ta toolchain. Renommer le job EST le signal que ce projet a pose sa suite."
+          set -eux
+          SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO=sudo
+          $SUDO apt-get update
+          DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y --no-install-recommends \
+            make gcc-arm-none-eabi libnewlib-arm-none-eabi
+          pip3 install --break-system-packages unicorn capstone
+          arm-none-eabi-gcc --version | head -1
+          python3 -c "import unicorn, capstone; print('unicorn', unicorn.__version__, '/ capstone', capstone.__version__)"
+
+      # La commande est celle du bloc `## Test` du CLAUDE.md, à l'identique. Le step échoue si
+      # elle sort en erreur OU si sa sortie ne finit pas par `RESULT: OK`.
+      - name: Build et comparaison avec cam87 v1.0
+        run: |
+          set -o pipefail
+          ( make -C 4_Firmware && python3 4_Firmware/verify/compare.py ) 2>&1 | tee compare.out
+          tail -n 1 compare.out | grep -qx 'RESULT: OK'
+
+      - name: Artefact cam87-firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: cam87-firmware
+          path: |
+            4_Firmware/build/cam87.bin
+            4_Firmware/build/cam87.elf
+          if-no-files-found: error
+
+  # Le contrôle de l'org zUrp-Astronomics (readme-kit/member-check.yml de zUrp-Astronomics/.github),
+  # collé tel quel sous ses `steps:`. Job à part : il tombe sous `CI / *` (statut `CI / zurp-check`)
+  # et ne dépend pas de la durée du job `firmware`.
+  zurp-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # The check of zUrp-Astronomics — the step of readme-kit/member-check.yml of zUrp-Astronomics/.github, pasted ONCE in
+      # .gitea/workflows/ci.yml, under the `steps:` of a job that has checked the repository out (it needs node).
+      #
+      # At each run, it fetches the check of a member (member-check.mjs) and the configuration of zUrp-Astronomics
+      # (zurp-o-matic.yml) from https://raw.githubusercontent.com/zUrp-Astronomics/.github/HEAD/readme-kit/check/, where each deployment of https://zurp-astronomics.github.io/ publishes them,
+      # then checks this repository as the build of the site reads it: the step fails when the check finds
+      # an error, and passes otherwise. When they cannot be fetched, it warns that NO CHECK RAN, and passes.
+      # A change of the rules reaches it within 5 minutes, with nothing to change here. Do not edit the
+      # line: the build of the site looks for it, as is, in .gitea/workflows/ci.yml.
+      - name: Check of zUrp-Astronomics
+        run: |
+          node --input-type=module -e 'import{mkdtempSync as m,writeFileSync as w}from"node:fs";import{tmpdir as t}from"node:os";import{join as j}from"node:path";import{spawnSync as s}from"node:child_process";const u="https://raw.githubusercontent.com/zUrp-Astronomics/.github/HEAD/readme-kit/check/",f=["member-check.mjs","zurp-o-matic.yml"],d=m(j(t(),"member-check-"));try{for(const n of f){const r=await fetch(u+n,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error("HTTP "+r.status+" for "+u+n);w(j(d,n),Buffer.from(await r.arrayBuffer()))}}catch(e){console.log("::warning title=zurp-o-matic::NO CHECK RAN - the check of the organisation could not be fetched from "+u+" ("+(e.cause?.code??e.cause?.message??e.message)+") - this step passes without it");process.exit(0)}const g=process.env.GITHUB_REPOSITORY;process.exit(s(process.execPath,[j(d,f[0]),"--config",j(d,f[1]),...(g?["--repo",g.split("/").pop()]:[])],{stdio:"inherit"}).status??1)'
