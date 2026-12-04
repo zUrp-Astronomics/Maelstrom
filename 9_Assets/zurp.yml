@@ -1,16 +1,17 @@
-# SOURCE: zurp-astronomics-site — fiche vitrine de Maelstrom, lue par le site zurp-astronomics.github.io
-# AUTHOR: engineer
-# DATE: 2026-10-06
-# STATUS: active — anglais transcrit mot pour mot de src/data/products.ts (site @ main 008e19e, ticket #49), français traduit de l'anglais
+# La fiche vitrine de Maelstrom. Le site de l'org zUrp-Astronomics (https://zurp-astronomics.github.io/)
+# la lit à sa place dans le dépôt du produit, 9_Assets/zurp.yml, à chaque build ; son format est
+# celui du § 9 du guide du kit de l'org :
+# https://github.com/zUrp-Astronomics/.github/blob/main/readme-kit/README.md
 #
-# Sa place est 9_Assets/zurp.yml dans le dépôt du produit. Tant que le dépôt ne la porte pas, le
-# site la lit ici, dans content/products/maelstrom/, au même format et avec le même code de validation
-# (src/lib/catalog/read.mjs). Migrer le produit = déplacer ce dossier, tel quel, dans 9_Assets/.
+# Le texte anglais est celui de l'ancien catalogue du site, repris mot pour mot ; le français en est
+# traduit. `kinds` déclare les natures du produit, et chacune exige un onglet du manuel, rangé à côté
+# dans 9_Assets/manual/ (§ 7 du guide) : `hardware` l'assemblage (assembly.*.md), `firmware`
+# l'installation (setup.*.md).
 #
-# Déduit, donc absent d'ici : le slug (nom du dossier, ou du dépôt, en minuscules → /maelstrom/), le
-# lien vers le dépôt (https://github.com/zUrp-Astronomics/maelstrom), et, de la dernière release
-# GitHub, la version affichée (son tag, tel quel) et le rang dans sa section (dernière release en
-# haut). Le statut, lui, n'est pas déduit : il est écrit ici, et c'est l'humain qui le décide.
+# Déduit, donc absent d'ici : le slug (nom du dépôt en minuscules → /maelstrom/), le lien vers le
+# dépôt (https://github.com/zUrp-Astronomics/maelstrom), et, de la dernière release GitHub, la
+# version affichée (son tag, tel quel) et le rang dans sa section (dernière release en haut). Le
+# statut, lui, n'est pas déduit : il est écrit ici, et c'est l'humain qui le décide.
 
 name: Maelstrom
 tagline:
@@ -27,6 +28,7 @@ category:
 section: cameras          # mounts | cameras | gadgets | future
 status: wip               # wip | future | released — décidé par l'humain ; une release ne le change pas
 basedOn: Cam86 / Cam87
+kinds: [hardware, firmware] # hardware | firmware | software | web | custom
 
 description:
   fr:
