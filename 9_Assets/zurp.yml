@@ -1,7 +1,7 @@
 # SOURCE: zurp-astronomics-site — fiche vitrine de Maelstrom, lue par le site zurp-astronomics.github.io
 # AUTHOR: engineer
 # DATE: 2026-10-06
-# STATUS: active — transcrite mot pour mot de src/data/products.ts (site @ main 008e19e, ticket #49)
+# STATUS: active — anglais transcrit mot pour mot de src/data/products.ts (site @ main 008e19e, ticket #49), français traduit de l'anglais
 #
 # Sa place est 9_Assets/zurp.yml dans le dépôt du produit. Tant que le dépôt ne la porte pas, le
 # site la lit ici, dans content/products/maelstrom/, au même format et avec le même code de validation
@@ -13,28 +13,50 @@
 # haut). Le statut, lui, n'est pas déduit : il est écrit ici, et c'est l'humain qui le décide.
 
 name: Maelstrom
-tagline: >-
-  A cooled APS-C astrocam built around the CCD of a Nikon D40 — for less than the price of a new
-  CMOS camera.
+tagline:
+  fr: >-
+    Une astrocam APS-C refroidie, bâtie autour du CCD d'un Nikon D40 — pour moins que le prix d'une
+    caméra CMOS neuve.
+  en: >-
+    A cooled APS-C astrocam built around the CCD of a Nikon D40 — for less than the price of a new
+    CMOS camera.
 slogan: Pull the sky in
-category: Camera
+category:
+  fr: Caméra
+  en: Camera
 section: cameras          # mounts | cameras | gadgets | future
 status: wip               # wip | future | released — décidé par l'humain ; une release ne le change pas
 basedOn: Cam86 / Cam87
 
 description:
-  - >-
-    Maelstrom is an APS-C cooled astronomical camera, built around the CCD sensor salvaged from a
-    Nikon D40. Based on the Cam86/Cam87 projects, which pioneered the DSLR-sensor-reborn-as-astrocam
-    approach.
-  - >-
-    Active TEC cooling with condensation control, 16-bit ADC path, INDI driver. The only way to get
-    an APS-C CCD astrocam for under the price of a new CMOS — cannibalize a 2006 DSLR and do the
-    electronics yourself.
+  fr:
+    - >-
+      Maelstrom est une caméra astronomique APS-C refroidie, bâtie autour du capteur CCD récupéré
+      sur un Nikon D40. Elle s'appuie sur les projets Cam86/Cam87, pionniers de l'approche qui fait
+      renaître le capteur d'un reflex numérique en astrocam.
+    - >-
+      Refroidissement actif par TEC avec contrôle de la condensation, chaîne ADC 16 bits, pilote
+      INDI. Le seul moyen d'avoir une astrocam CCD APS-C pour moins que le prix d'une CMOS neuve —
+      cannibaliser un reflex de 2006 et faire l'électronique soi-même.
+  en:
+    - >-
+      Maelstrom is an APS-C cooled astronomical camera, built around the CCD sensor salvaged from a
+      Nikon D40. Based on the Cam86/Cam87 projects, which pioneered the DSLR-sensor-reborn-as-astrocam
+      approach.
+    - >-
+      Active TEC cooling with condensation control, 16-bit ADC path, INDI driver. The only way to get
+      an APS-C CCD astrocam for under the price of a new CMOS — cannibalize a 2006 DSLR and do the
+      electronics yourself.
 
 poster: maelstrom.webp    # à côté de cette fiche — l'affiche 2.6 (1254 × 1254)
-posterAlt: >-
-  Maelstrom poster on a worn, chipped cream plate: a colossal armored steel sea serpent coils into a
-  churning whirlpool, rows of curved blade-like fins spiralling toward a glowing blue core, in front
-  of the full moon, with ice-blue rays and blueprint sketches, above the slogan “Pull the sky in”.
+posterAlt:
+  fr: >-
+    Affiche de Maelstrom sur une plaque crème usée et écaillée : un colossal serpent de mer en acier
+    blindé s'enroule dans un tourbillon bouillonnant, des rangées de nageoires courbes comme des
+    lames tournant en spirale vers un cœur bleu lumineux, devant la pleine lune, avec des rayons bleu
+    glacier et des croquis de plans techniques, au-dessus du slogan « Pull the sky in ».
+  en: >-
+    Maelstrom poster on a worn, chipped cream plate: a colossal armored steel sea serpent coils into a
+    churning whirlpool, rows of curved blade-like fins spiralling toward a glowing blue core, in front
+    of the full moon, with ice-blue rays and blueprint sketches, above the slogan “Pull the sky in”.
 accent: '#04c8fd'         # couleur des rayons de l'affiche
